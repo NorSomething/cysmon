@@ -1,6 +1,9 @@
 #include <iostream>
 #include <bits/stdc++.h>
 
+
+// to add :  disk read write, network usage, pretty output?
+
 using namespace std;
 
 class SYSMON {
@@ -150,20 +153,25 @@ int main() {
   
   SYSMON p;
 
-  auto prev_c = p.read_cpu_data();
+  while (true) {
 
-  auto m = p.read_mem_data();
-  
-  this_thread::sleep_for(chrono::seconds(1));
+    auto prev_c = p.read_cpu_data();
 
-  auto current_c = p.read_cpu_data();
+    auto m = p.read_mem_data();
+    
+    this_thread::sleep_for(chrono::seconds(1));
 
-  float cpu_usage = p.calc_cpu_usage(prev_c, current_c);
-  float mem_usage = p.calc_mem_usage(m);
+    auto current_c = p.read_cpu_data();
 
-  cout << "CPU Usage : " << cpu_usage << "%\n";
-  cout << "Memory Usage : " << mem_usage << "%\n";
+    float cpu_usage = p.calc_cpu_usage(prev_c, current_c);
+    float mem_usage = p.calc_mem_usage(m);
 
+    cout << "CPU Usage : " << cpu_usage << "%\n";
+    cout << "Memory Usage : " << mem_usage << "%\n";
+
+    cout << "\033[2J\033[H"; // escape seq for clearing screen and moving cursor to top left
+
+  } 
 
   return 0;
 }

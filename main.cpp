@@ -3,8 +3,22 @@
 
 using namespace std;
 
-int main() {
-  
+class SYSMON {
+
+  public:
+    struct CpuTimes {
+      long idle;
+      long non_idle;
+      long total;
+    };
+
+    CpuTimes read_cpu_data(); 
+    float calc_cpu_usage(CpuTimes prev, CpuTimes curr);
+
+};
+
+SYSMON::CpuTimes SYSMON::read_cpu_data() {
+
   string dest = "/proc/stat"; //proc stat has live kernal system info?
   /*
   user: 12345
@@ -38,31 +52,45 @@ int main() {
     i++;
   }
 
-  /*for (int i = 0; i < sizeof(cpu_nums)/sizeof(cpu_nums[0]); i++) {
-    cout << cpu_nums[i] << "\t";
-  }*/
-
-  // idle time = idle + iowait
-  int cpu_idle_time1 = cpu_nums[3] + cpu_nums[4]; //all these are cumulative since boot 
+ 
+  CpuTimes t;
+  t.idle = cpu_nums[3] + cpu_nums[4]; //all these are cumulative since boot 
   
   // non idle time = sum of rest
-  int cpu_non_idle_time1 = cpu_nums[0] + cpu_nums[1] + cpu_nums[2] + cpu_nums[5] + cpu_nums[6] + cpu_nums[7];
-  int cpu_total_time1 = cpu_idle_time1 + cpu_total_time1;
+  t.non_idle = cpu_nums[0] + cpu_nums[1] + cpu_nums[2] + cpu_nums[5] + cpu_nums[6] + cpu_nums[7];
+  t.total = t.idle + t.non_idle;
 
-  this_thread::sleep_for(chrono::seconds(1));
+  return t;
 
-  int cpu_idle_time2 = cpu_nums[3] + cpu_nums[4];
-  int cpu_non_idle_time2 = cpu_nums[0] + cpu_nums[1] + cpu_nums[2] + cpu_nums[5] + cpu_nums[6] + cpu_nums[7];
-  int cpu_total_time2 = cpu_idle_time2 + cpu_non_idle_time2;
+}
 
-  int idle_delta = cpu_idle_time2 - cpu_idle_time1;
-  int total_delta = cpu_total_time2 - cpu_total_time1;
+float SYSMON::calc_cpu_usage(CpuTimes prev, CpuTimes curr) {
+
+  int idle_delta = curr.idle - prev.idle;
+  int total_delta = curr.total - prev.total;
   
-  float idle_fraction = float(idle_delta/total_delta);
+  float idle_fraction = float(idle_delta)/float(total_delta);
   float busy_fraction = 1 - idle_fraction;
   float cpu_usage = 100 * busy_fraction;
 
-  cout << "CPU Usage : " << cpu_usage;
+  return cpu_usage;
+
+}
+
+
+int main() {
+  
+  SYSMON p;
+
+  auto prev = p.read_cpu_data();
+  
+  this_thread::sleep_for(chrono::seconds(1));
+
+  auto current = p.read_cpu_data();
+
+  float cpu_usage = p.calc_cpu_usage(prev, current);
+
+  cout << "CPU Usage : " << cpu_usage << "\n";
 
 
   return 0;
